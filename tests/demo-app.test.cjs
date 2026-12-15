@@ -137,3 +137,18 @@ test('notebook month and view navigation use the same stored diary records; acco
   await D.login('mateo',password);assert.equal(T.notebookState().owner,D.currentUser().id);assert.equal(T.notebookState().view,'book');
   assert.ok(T.notebookModel().all.every(p=>p.authorId===D.currentUser().id));
 });
+
+test('today is an inline writable diary using the existing form and draft contract',async()=>{
+  const env=environment(),{D,T,A,location}=env;await D.login('sowon',password);
+  const markup=T.renderDiary();
+  assert.match(markup,/data-notebook-inline="true"/);assert.match(markup,/<textarea[^>]*name="content"/);
+  assert.match(markup,/name="dailyPrompt"/);assert.match(markup,/name="visibility"/);
+  assert.ok(!markup.includes('notebook-writing-space'));
+  assert.ok(markup.indexOf('notebook-archive')<markup.indexOf('notebook-spread'));
+  assert.ok(!markup.includes('class="notebook-heading"'));
+  const {form}=env.editor({title:'Desde mi cuaderno',content:'Un día nuevo.',visibility:'private',communityConfirmed:false,dailyPrompt:true});
+  form.dataset.notebookInline='true';form.dataset.challenge='false';form.dataset.draftKey='diarito-draft-'+D.currentUser().id+'-diary';
+  T.captureDraft(form);assert.equal(T.readDraft(form.dataset.draftKey).dailyPrompt,true);
+  assert.equal(T.readDraft(form.dataset.draftKey).content,'Un día nuevo.');
+  assert.match(T.renderDiary(),/Un día nuevo\./);
+});

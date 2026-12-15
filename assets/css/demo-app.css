@@ -276,3 +276,110 @@ html[lang="ko"] .notebook-page h2,.notebook-page h2:lang(ko) { font-family: var(
   .notebook-table th:nth-child(3) { width: 23%; }
   .notebook-table th:nth-child(4) { width: 21%; }
 }
+
+/* Notebook-first shell: no social sidebar. Shared components and tokens stay unchanged. */
+.app-header { justify-content: flex-start; gap: 1.15rem; height: 3.8rem; padding-inline: max(1rem, calc((100vw - 86rem)/2)); }
+.app-brand { flex: 0 0 auto; font-size: 1.65rem; }
+.app-top-nav { display: flex; align-items: center; gap: .25rem; }
+.app-top-link { position: relative; display: grid; place-items: center; width: 2.55rem; min-height: 2.55rem; flex: 0 0 auto; color: var(--diarito-color-text-muted); text-decoration: none; border-radius: var(--diarito-radius-xs); font-size: 1.12rem; }
+.app-top-link:hover,.app-top-link[aria-current="page"] { color: var(--diarito-color-text-strong); background: var(--diarito-color-control); }
+.app-top-link[aria-current="page"]::after { content: ""; position: absolute; left: .7rem; right: .7rem; bottom: 0; height: 2px; background: currentColor; }
+.app-top-count { position: absolute; top: .12rem; right: .1rem; font-size: .6rem; border-radius: 99px; padding: .08rem .25rem; background: var(--diarito-color-action-bg); color: var(--diarito-color-action-fg); }
+.app-header__actions { margin-left: auto; gap: .35rem; }
+.app-header__question { display: none; }
+.app-sidebar,.app-aside,.app-mobile-nav { display: none !important; }
+.app-layout,.app-layout:has(> #app-main[data-app-view="diary"]) { display: block; max-width: 86rem; margin: 0 auto; padding: 1.1rem 1.2rem 3rem; }
+#app-main { max-width: 51rem; margin-inline: auto; min-width: 0; }
+#app-main[data-app-view="diary"] { max-width: none; }
+.notebook-shell { display: grid; grid-template-columns: 7.5rem minmax(0,1fr); gap: 1rem; align-items: start; }
+.notebook-archive { min-width: 0; padding-top: .45rem; }
+.notebook-archive__heading { display: flex; align-items: center; gap: .4rem; font-size: .76rem; color: var(--diarito-color-text-muted); padding: .4rem .45rem .65rem; }
+.notebook-months { flex-direction: column; max-height: none; padding: 0; gap: .2rem; }
+.notebook-month { display: flex; align-items: center; justify-content: space-between; gap: .2rem; border: 0; background: transparent; border-radius: var(--diarito-radius-xs); padding: .5rem .45rem; text-transform: capitalize; font-size: .75rem; white-space: normal; }
+.notebook-month small { font-size: .65rem; opacity: .75; }
+.notebook-month[aria-pressed="true"] { color: var(--diarito-color-text-strong); background: var(--diarito-color-control); border: 0; }
+.notebook-controls { margin: 0 0 .65rem; gap: .45rem; }
+.notebook-filters { flex: 1 1 15rem; }
+.notebook-filters .app-tabs { border-bottom: 0; }
+.notebook-filters .app-tabs button { min-height: 2rem; font-size: .75rem; padding: .35rem .6rem; }
+.notebook-active-month { font-size: .8rem; text-transform: capitalize; color: var(--diarito-color-text-muted); }
+.notebook-compact-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .35rem; }
+.notebook-compact-actions > .diarito-button { min-height: 2rem; font-size: .75rem; padding: .35rem .6rem; gap: .3rem; }
+.notebook-view { padding: .1rem; }
+.notebook-view button { padding: .3rem .4rem; font-size: .7rem; }
+.notebook-divider-tabs { display: flex; align-items: flex-end; gap: .2rem; padding-left: .8rem; margin-bottom: -1px; position: relative; z-index: 2; }
+.notebook-divider-tab { display: inline-flex; align-items: center; gap: .4rem; min-height: 2.35rem; padding: .5rem 1rem; background: var(--diarito-color-surface-soft); color: var(--diarito-color-text-secondary); font-size: .8rem; font-weight: 500; border: var(--diarito-border-strong); border-radius: .8rem .8rem 0 0; }
+.notebook-divider-tab--diary { background: var(--diarito-error-soft); }
+.notebook-divider-tab--calendar { background: var(--diarito-success-soft); }
+.notebook-divider-tab--progress { background: var(--diarito-info-soft); }
+.notebook-divider-tab[aria-pressed="true"] { background: var(--diarito-color-surface); color: var(--diarito-color-text-strong); border-bottom-color: var(--diarito-color-surface); font-weight: 600; }
+.notebook-spread { min-height: 42rem; border-radius: var(--diarito-radius-sm); box-shadow: 0 3px 0 -1px var(--diarito-color-bg),0 4px 0 -1px var(--diarito-color-border); }
+.notebook-page { min-height: 42rem; padding-block: 1.1rem; }
+.notebook-page__head { padding-bottom: .5rem; margin-bottom: .75rem; }
+.notebook-page--saved h2 { font-size: clamp(1.25rem,2vw,1.85rem); }
+.notebook-page--saved h2:lang(ko) { font-family: var(--diarito-font-ui); font-size: 1.25rem; }
+.notebook-page__text { font-size: .94rem; line-height: 1.85; }
+.notebook-inline-form { display: flex; flex-direction: column; gap: .5rem; height: 100%; min-width: 0; }
+.notebook-inline-title.diarito-input { border: 0; background: transparent; border-radius: 0; padding: 0; font-family: var(--diarito-font-ui); font-size: 1.15rem; font-weight: 500; min-height: 2rem; }
+.notebook-inline-question { font-size: .73rem; color: var(--diarito-color-text-muted); line-height: 1.5; }
+.notebook-inline-question label { display: inline-flex; align-items: center; gap: .35rem; cursor: pointer; }
+.notebook-inline-question input { accent-color: var(--diarito-color-action-bg); }
+.notebook-inline-question p { margin: .35rem 0; color: var(--diarito-color-text-secondary); }
+.notebook-inline-text.diarito-textarea { display: block; width: 100%; min-height: max(26.4rem,calc(100dvh - 20rem)); padding: 0; border: 0; border-radius: 0; background: repeating-linear-gradient(to bottom,transparent 0,transparent calc(1.65rem - 1px),var(--notebook-line) calc(1.65rem - 1px),var(--notebook-line) 1.65rem); background-attachment: local; line-height: 1.65rem; font-family: var(--diarito-font-ui); font-size: 1rem; color: var(--diarito-color-text-strong); resize: none; overflow: hidden; box-shadow: none; caret-color: var(--diarito-color-text-strong); }
+.notebook-inline-text.diarito-textarea:focus { outline: none; box-shadow: none; }
+.notebook-inline-text.diarito-textarea:focus-visible { outline: 1px solid var(--diarito-color-border); outline-offset: 3px; }
+.notebook-inline-tools { display: flex; align-items: center; flex-wrap: wrap; gap: .45rem; padding-top: .55rem; margin-top: auto; }
+.notebook-inline-tools .diarito-select { width: auto; max-width: 100%; flex: 1 1 6rem; min-height: 2rem; font-size: .75rem; padding-block: .25rem; }
+.notebook-inline-photo { position: relative; display: inline-flex; align-items: center; gap: .35rem; font-size: .75rem; cursor: pointer; color: var(--diarito-color-text-secondary); min-height: 2rem; padding: .35rem; }
+.notebook-inline-photo:focus-within { outline: 2px solid currentColor; border-radius: var(--diarito-radius-xs); }
+.notebook-privacy-help { font-size: .69rem; color: var(--diarito-color-text-muted); line-height: 1.45; }
+.notebook-inline-form .diarito-choice { font-size: .75rem; }
+.notebook-inline-footer { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .4rem; }
+.notebook-inline-footer .app-small { font-size: .67rem; }
+.notebook-inline-footer .app-draft-status { display: block; }
+.notebook-inline-footer .diarito-button { font-size: .78rem; min-height: 2.1rem; padding: .35rem .7rem; }
+.notebook-page--new .notebook-page__footer { border-top: 0; margin-top: .5rem; padding-top: 0; justify-content: flex-end; }
+.notebook-secondary-page,.notebook-table-wrap { border: var(--diarito-border-strong); border-radius: var(--diarito-radius-sm); background: var(--diarito-color-surface); min-height: 20rem; }
+.notebook-secondary-page { padding: clamp(1rem,3vw,2rem); }
+.notebook-secondary-page h2 { font-size: 1.1rem; text-transform: capitalize; margin: 0 0 1.2rem; }
+.notebook-calendar { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: .3rem; }
+.notebook-weekday { text-align: center; font-size: .7rem; color: var(--diarito-color-text-muted); padding: .2rem; }
+.notebook-day { display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; min-height: 4.3rem; padding: .5rem; font-size: .8rem; border: var(--diarito-border); border-radius: var(--diarito-radius-xs); color: var(--diarito-color-text-strong); background: var(--diarito-color-surface-soft); text-align: left; overflow-wrap: anywhere; }
+.notebook-day span { font-size: .65rem; }
+.notebook-day--empty { background: transparent; color: var(--diarito-color-text-muted); }
+.notebook-day[aria-current="date"] { border-color: var(--diarito-color-text-strong); }
+.notebook-progress-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .75rem; }
+.notebook-progress-item { display: grid; gap: .4rem; padding: 1rem; border: var(--diarito-border); border-radius: var(--diarito-radius-xs); }
+.notebook-progress-item strong { font-size: 1.7rem; font-weight: 500; }
+.notebook-progress-item span { color: var(--diarito-color-text-secondary); font-size: .8rem; }
+@media(min-width:901px) {
+  .notebook-months { flex-direction: column; order: 0; }
+}
+@media(max-width:900px) {
+  .app-header { gap: .5rem; padding-inline: .85rem; }
+  .app-top-link { width: 2.3rem; }
+  .notebook-shell { grid-template-columns: minmax(0,1fr); gap: .55rem; }
+  .notebook-archive { padding: 0; }
+  .notebook-archive__heading { display: none; }
+  .notebook-months { flex-direction: row; overflow-x: auto; padding: 0 .15rem .3rem; }
+  .notebook-month { white-space: nowrap; flex: 0 0 auto; }
+  .notebook-page--right { min-height: 39rem; padding: 1.1rem; }
+  .notebook-inline-text.diarito-textarea { min-height: 24.75rem; }
+}
+@media(max-width:620px) {
+  .app-header { display: grid; grid-template-columns: auto minmax(0,1fr); height: auto; gap: .25rem; padding: .4rem .8rem .25rem; }
+  .app-brand { font-size: 1.4rem; }
+  .app-top-nav { grid-column: 1/-1; grid-row: 2; justify-content: space-around; border-top: var(--diarito-border); padding-top: .2rem; }
+  .app-header__actions { grid-row: 1; grid-column: 2; justify-content: flex-end; }
+  .app-header__actions .diarito-button { min-height: 2rem; }
+  .app-layout,.app-layout:has(> #app-main[data-app-view="diary"]) { padding: .6rem .7rem 2rem; }
+  .notebook-compact-actions { margin-left: auto; }
+  .notebook-filters { flex-basis: 100%; }
+  .notebook-filters .app-tabs { flex-wrap: nowrap; overflow-x: auto; }
+  .notebook-filters .app-tabs button { white-space: nowrap; padding-inline: .45rem; }
+  .notebook-divider-tabs { padding-left: .3rem; }
+  .notebook-divider-tab { padding: .45rem .65rem; font-size: .73rem; }
+  .notebook-page--right { padding: .95rem; }
+  .notebook-day { min-height: 3.3rem; padding: .25rem; }
+  .notebook-day span { font-size: .58rem; }
+}

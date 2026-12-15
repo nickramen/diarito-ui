@@ -36,7 +36,8 @@
     return `<span class="app-avatar ${size ? 'app-avatar--' + esc(size.replace(/^--/,'')) : ''}" aria-hidden="true">${photo ? `<img src="${esc(photo)}" alt="" loading="lazy">` : esc(initials)}</span>`;
   };
   let route = 'diary', filter = 'all', profileTab = 'diaries', toastTimer, modalOpener, lastCreatedId;
-  let notebook = {owner:null,view:'book',month:'',index:0,focusId:null};
+  let notebook = {owner:null,view:'book',month:'',index:0,focusId:null,section:'diary'};
+  let lastRenderedPage=null, focusNotebookNext=false;
   const drafts = new Map();
   let editorPhoto = '', editorToken = '', photoRequest = 0;
   const me = () => S.currentUser();
@@ -109,6 +110,10 @@
   function navLink(hash, symbol, label, count=0) {
     return `<a class="app-nav-link" href="#${hash}" ${route.split('/')[0]===hash?'aria-current="page"':''}>${icon(symbol)}<span>${label}</span>${count?`<span class="app-count">${count}</span>`:''}</a>`;
   }
+  function headerIcon(hash,symbol,label,count=0) {
+  const page=route.split('/')[0];
+  return `<a class="app-top-link" href="#${hash}" title="${esc(label)}" aria-label="${esc(label)}${count?` (${count})`:''}" ${page===hash?'aria-current="page"':''}>${icon(symbol)}${count?`<span class="app-top-count">${count>99?'99+':count}</span>`:''}</a>`;
+}
   function renderShell() {
     const user=me(), state=db(); if(!user)return;
     const unread=visibleNotifications(state).filter(n=>!n.read).length;
@@ -116,7 +121,7 @@
     $('#app-mobile-nav').setAttribute('aria-label',t('Navegación de la app','앱 메뉴'));
     const name=user.name||user.username;
     $('#demo-banner').innerHTML = `${t('Demo local · los datos quedan en este navegador.','로컬 데모 · 데이터는 이 브라우저에 저장돼요.')} <span class="app-banner-detail">${t('Perfiles de ejemplo e IA simulada.','예시 프로필 · AI 첨삭 시뮬레이션.')}</span> <a href="#settings">${t('Guardar copia','백업')}</a>`;
-    $('#app-header').innerHTML = `<a class="app-brand" href="#diary"><span class="app-brand__mark" aria-hidden="true"></span>Diarito</a><div class="app-header__actions"><a href="#challenge" class="diarito-button diarito-button--ghost app-header__question">${icon('interrogation')}${t('Pregunta del día','오늘의 질문')}</a><button data-action="language" class="diarito-button diarito-button--secondary" aria-label="${t('Cambiar a coreano','스페인어로 변경')}">${root.lang==='ko'?'한국어':'ESP'}</button><button data-action="theme" class="diarito-button diarito-button--icon" aria-label="${t('Cambiar tema','테마 변경')}" aria-pressed="${root.dataset.theme==='dark'}">${icon(root.dataset.theme==='dark'?'sun':'moon')}</button><details class="app-menu"><summary aria-label="${t('Menú de cuenta','계정 메뉴')}">${avatar(user,'sm')}</summary><div class="app-menu__panel"><a href="#profile">${t('Mi perfil','내 프로필')}</a><a href="#collections">${t('Mis colecciones','내 컬렉션')}</a><a href="#leaderboard">${t('Leaderboard','리더보드')}</a><a href="#connections">${t('Conexiones','친구')}</a><a href="#settings">${t('Configuración','설정')}</a>${user.role==='admin'?`<a href="#admin">${t('Moderación','신고 관리')}</a>`:''}<a href="index.html">${t('Sitio web','웹사이트')}</a><button data-action="logout">${t('Cerrar sesión','로그아웃')}</button></div></details></div>`;
+    $('#app-header').innerHTML = `<a class="app-brand" href="#diary"><span class="app-brand__mark" aria-hidden="true"></span>Diarito</a><nav class="app-top-nav" aria-label="${t('Navegación de la app','앱 메뉴')}">${headerIcon('diary','book-alt',t('Mi Diarito','나의 Diarito'))}${headerIcon('feed','users',t('Tu Diarito','너의 Diarito'))}${headerIcon('collections','bookmark',t('Estudiar · Colecciones','학습 · 컬렉션'))}${headerIcon('connections','user-add',t('Conexiones','친구'))}${headerIcon('leaderboard','trophy',t('Leaderboard','리더보드'))}</nav><div class="app-header__actions">${headerIcon('notifications','bell',t('Notificaciones','알림'),unread)}<a href="#challenge" class="diarito-button diarito-button--ghost app-header__question">${icon('interrogation')}${t('Pregunta del día','오늘의 질문')}</a><button data-action="language" class="diarito-button diarito-button--secondary" aria-label="${t('Cambiar a coreano','스페인어로 변경')}">${root.lang==='ko'?'한국어':'ESP'}</button><button data-action="theme" class="diarito-button diarito-button--icon" aria-label="${t('Cambiar tema','테마 변경')}" aria-pressed="${root.dataset.theme==='dark'}">${icon(root.dataset.theme==='dark'?'sun':'moon')}</button><details class="app-menu"><summary aria-label="${t('Menú de cuenta','계정 메뉴')}">${avatar(user,'sm')}</summary><div class="app-menu__panel"><a href="#profile">${t('Mi perfil','내 프로필')}</a><a href="#collections">${t('Mis colecciones','내 컬렉션')}</a><a href="#leaderboard">${t('Leaderboard','리더보드')}</a><a href="#connections">${t('Conexiones','친구')}</a><a href="#guidelines">${t('Reglas de comunidad','커뮤니티 가이드')}</a><a href="#settings">${t('Configuración','설정')}</a>${user.role==='admin'?`<a href="#admin">${t('Moderación','신고 관리')}</a>`:''}<a href="index.html">${t('Sitio web','웹사이트')}</a><button data-action="logout">${t('Cerrar sesión','로그아웃')}</button></div></details></div>`;
     $('#app-sidebar').innerHTML = `<nav aria-label="${t('Navegación de la app','앱 메뉴')}">${navLink('diary','book-alt',t('Mi Diarito','나의 Diarito'))}${navLink('feed','home',t('Tu Diarito','너의 Diarito'))}${navLink('write','edit',t('Escribir','일기 쓰기'))}${navLink('collections','bookmark',t('Colecciones','컬렉션'))}${navLink('notifications','bell',t('Notificaciones','알림'),unread)}${navLink('connections','users',t('Conexiones','친구'))}${navLink('leaderboard','trophy',t('Leaderboard','리더보드'))}${navLink('profile','user',t('Mi perfil','내 프로필'))}</nav><div class="app-sidebar__bottom">${navLink('settings','settings',t('Configuración','설정'))}${user.role==='admin'?navLink('admin','shield-check',t('Moderación','신고 관리')):''}${navLink('guidelines','heart',t('Reglas de comunidad','커뮤니티 가이드'))}<a class="app-nav-link" href="index.html">${icon('globe')}${t('Volver al sitio','웹사이트로')}</a></div><div class="app-sidebar__user">${avatar(user,'sm')}<div><strong>${esc(name)}</strong><div class="app-small">@${esc(user.username)}</div></div></div>`;
     $('#app-mobile-nav').innerHTML = `${navLink('diary','book-alt',t('Mi Diarito','나의 Diarito'))}${navLink('feed','home',t('Tu Diarito','너의 Diarito'))}${navLink('write','edit',t('Escribir','쓰기'))}${navLink('notifications','bell',t('Avisos','알림'),unread)}${navLink('profile','user',t('Perfil','프로필'))}`;
     const own=state.posts.filter(p=>p.authorId===user.id&&!p.hidden);
@@ -169,18 +174,20 @@
   if(notebook.owner!==user.id){
     let view='book';
     try{if(localStorage.getItem(`diarito-notebook-view-${user.id}`)==='table')view='table';}catch{}
-    notebook={owner:user.id,view,month:notebookMonth(Date.now()),index:0,focusId:null};
+    notebook={owner:user.id,view,month:notebookMonth(Date.now()),index:0,focusId:null,section:'diary'};
   }
   return notebook;
 }
   function notebookModel() {
   const book=notebookState(),today=notebookMonth(Date.now());
   const all=S.visiblePosts({authorId:me().id});
-  const months=[...new Set([today,...all.map(p=>notebookMonth(p.createdAt)).filter(Boolean)])].sort().reverse();
+  const current=new Date();
+  const recentMonths=Array.from({length:12},(_,i)=>notebookMonth(new Date(current.getFullYear(),current.getMonth()-i,1)));
+  const months=[...new Set([...recentMonths,today,...all.map(p=>notebookMonth(p.createdAt)).filter(Boolean)])].sort().reverse();
   if(!months.includes(book.month)){book.month=today;book.index=0;}
   if(book.focusId){
     const found=all.find(p=>p.id===book.focusId);
-    if(found){book.month=notebookMonth(found.createdAt);book.view='book';filter='all';}
+    if(found){book.month=notebookMonth(found.createdAt);book.view='book';book.section='diary';filter='all';}
     else book.focusId=null;
   }
   const entries=all.filter(p=>notebookMonth(p.createdAt)===book.month&&(filter==='all'||p.visibility===filter));
@@ -206,6 +213,26 @@
   if(status.corrected)return t('Revisado','검토한 일기');
   return t('Original','원문');
 }
+  function notebookInlineForm() {
+  const key=draftKey(null,false),saved=readDraft(key);
+  const data=saved||{title:'',content:'',language:me().targetLanguage,visibility:'private',photo:'',communityConfirmed:false,dailyPrompt:false};
+  editorPhoto=data.photo||'';editorToken=key;
+  return `<form id="diary-form" class="app-form notebook-inline-form" data-notebook-inline="true" data-draft-key="${esc(key)}" data-post-id="" data-challenge="false">
+    <input class="diarito-input diarito-input--compact notebook-inline-title" name="title" maxlength="120" aria-label="${t('Título opcional','제목 (선택)')}" placeholder="${t('Título (opcional)','제목 (선택)')}" value="${esc(data.title)}">
+    <div class="notebook-inline-question"><label><input type="checkbox" name="dailyPrompt" ${data.dailyPrompt?'checked':''}>${icon('sun')}<span>${t('Pregunta del día','오늘의 질문')}</span></label><p ${data.dailyPrompt?'':'hidden'} data-notebook-question>${t('¿Qué cosa te hizo feliz hoy?','오늘 당신을 행복하게 한 일은 무엇인가요?')}</p></div>
+    <textarea class="diarito-textarea notebook-inline-text" name="content" maxlength="12000" required aria-label="${t('Escribí tu diario','일기 쓰기')}" placeholder="${data.language==='ko'?'오늘은…':'Hoy…'}" lang="${esc(data.language)}" spellcheck="true">${esc(data.content)}</textarea>
+    <div id="photo-preview">${photoPreview()}</div>
+    <div class="notebook-inline-tools">
+      <label class="notebook-inline-photo" title="${t('Agregar foto','사진 추가')}">${icon('picture')}<span>${t('Foto','사진')}</span><input type="file" class="diarito-visually-hidden" id="diary-photo" accept="image/png,image/jpeg,image/webp" aria-label="${t('Agregar foto','사진 추가')}"></label>
+      <select class="diarito-select diarito-select--compact" name="language" aria-label="${t('Idioma del diario','일기 언어')}">${['ko','es'].map(v=>`<option value="${v}" ${v===data.language?'selected':''}>${language(v)}</option>`).join('')}</select>
+      <select class="diarito-select diarito-select--compact" name="visibility" aria-label="${t('Privacidad','공개 범위')}">${['private','ai','community'].map(v=>`<option value="${v}" ${v===data.visibility?'selected':''}>${visibility(v)}</option>`).join('')}</select>
+    </div>
+    <div id="privacy-help" class="notebook-privacy-help"></div>
+    <label class="diarito-choice" id="community-consent" ${data.visibility!=='community'?'hidden':''}><input type="checkbox" name="communityConfirmed" ${data.communityConfirmed?'checked':''}><span>${t('Entiendo que otros miembros podrán leer este diario y sugerir correcciones. No incluí información sensible.','다른 회원이 이 일기를 읽고 첨삭할 수 있음을 이해했어요. 민감한 정보를 포함하지 않았어요.')}</span></label>
+    <p class="app-error" id="editor-error" role="alert" hidden></p>
+    <div class="notebook-inline-footer"><div class="app-small"><span id="word-count"></span><span class="app-draft-status" role="status">${saved?t('Borrador recuperado','초안을 불러왔어요'):t('Guardado automático','자동 저장')}</span></div><button type="submit" class="diarito-button diarito-button--primary">${icon('disk')}${t('Guardar','저장')}</button></div>
+  </form>`;
+}
   function notebookPage(page,side,model) {
   const left=side==='left';
   const sideClass=left?' notebook-page--left':' notebook-page--right';
@@ -214,33 +241,65 @@
   const pageNumber=page?`<span>${t('Pág.','쪽')} ${number}</span>`:'';
   const footer=(extra='')=>`<footer class="notebook-page__footer">${extra}${pageNumber}</footer>`;
   if(!page)return `<article class="notebook-page${sideClass} notebook-page--inside-cover" aria-hidden="true"><div class="notebook-page__cover"><span class="notebook-cover-mark">${icon('book-alt')}</span><h2>${t('Mi Diarito','나의 Diarito')}</h2><p>${t('Un lugar para tus historias.','나의 이야기를 위한 공간.')}</p><span>${esc(notebookMonthLabel(model.book.month))}</span></div></article>`;
-  if(page.kind==='new')return `<article class="notebook-page${sideClass} notebook-page--new" aria-label="${t('Página para hoy','오늘의 페이지')}"><header class="notebook-page__head"><span class="notebook-page__date">${esc(notebookDate(Date.now()))}</span><span class="notebook-page__marker">${icon('edit')}${t('Nueva página','새 페이지')}</span></header><div class="notebook-page__body"><h2>${t('Hoy','오늘')}</h2><p class="notebook-page__intro">${t('¿Qué querés recordar de tu día?','오늘 어떤 일을 기억하고 싶나요?')}</p><a class="notebook-writing-space" href="#write" aria-label="${t('Empezar a escribir un diario','일기 쓰기 시작')}"><span class="notebook-writing-space__cursor" aria-hidden="true"></span><span>${me().targetLanguage==='ko'?'오늘은…':'Hoy…'}</span></a><div class="notebook-question">${icon('sun')}<div><strong>${t('Pregunta del día','오늘의 질문')}</strong><p>${t('¿Qué cosa te hizo feliz hoy?','오늘 당신을 행복하게 한 일은 무엇인가요?')}</p><a href="#challenge">${t('Responder la pregunta','질문에 답하기')}</a></div></div></div>${footer(`<a class="diarito-button diarito-button--primary" href="#write">${icon('edit')}${t('Escribir mi diario','내 일기 쓰기')}</a>`)}</article>`;
+  if(page.kind==='new')return `<article class="notebook-page${sideClass} notebook-page--new" aria-label="${t('Página para hoy','오늘의 페이지')}"><header class="notebook-page__head"><time class="notebook-page__date" datetime="${new Date().toISOString()}">${esc(notebookDate(Date.now()))}</time><span class="notebook-page__marker">${icon('edit')}${t('Nueva página','새 페이지')}</span></header><div class="notebook-page__body">${notebookInlineForm()}</div>${footer()}</article>`;
   if(page.kind==='empty')return `<article class="notebook-page${sideClass} notebook-page--empty"><header class="notebook-page__head"><span class="notebook-page__date">${esc(notebookMonthLabel(model.book.month))}</span></header><div class="notebook-page__cover"><span class="notebook-cover-mark">${icon('book-alt')}</span><h2>${t('Una página en blanco','빈 페이지')}</h2><p>${t('No hay diarios con este filtro en el mes seleccionado.','선택한 달과 필터에 해당하는 일기가 없어요.')}</p><button class="diarito-button diarito-button--secondary" data-action="notebook-today">${t('Volver a hoy','오늘로 돌아가기')}</button></div></article>`;
   const p=page.post, photo=safePhoto(p.photo), status=notebookStatus(p);
   const visIcon=p.visibility==='community'?'users':p.visibility==='ai'?'sparkles':'lock';
   const original=p.originalContent??p.content??'';
-  return `<article class="notebook-page${sideClass} notebook-page--saved" data-notebook-post="${esc(p.id)}"><header class="notebook-page__head"><time class="notebook-page__date" datetime="${esc(p.createdAt)}">${esc(notebookDate(p.createdAt))}</time><span class="notebook-page__marker">${icon(visIcon)}${esc(visibility(p.visibility))}</span></header><div class="notebook-page__body">${p.title?`<h2>${esc(p.title)}</h2>`:''}<div class="notebook-page__language">${language(p.language)}${p.promptId?` · ${t('Pregunta del día','오늘의 질문')}`:''}</div><p class="notebook-page__text" lang="${esc(p.language)}">${esc(original)}</p>${photo?`<figure class="notebook-page__photo"><img src="${esc(photo)}" alt="${t('Foto del diario','일기 사진')}" loading="lazy"></figure>`:''}</div>${footer(`<div class="notebook-page__actions"><button class="diarito-button diarito-button--ghost" data-action="edit" data-id="${esc(p.id)}">${icon('pencil')}${t('Editar','편집')}</button><button class="diarito-button diarito-button--ghost" data-action="${status.corrected?'review':'open'}" data-id="${esc(p.id)}">${icon(status.corrected?'check-circle':'book-open-cover')}${t('Abrir diario','일기 열기')}</button><span class="notebook-page__status">${esc(notebookStatusLabel(p))}</span></div>`)}</article>`;
+  return `<article class="notebook-page${sideClass} notebook-page--saved" data-notebook-post="${esc(p.id)}"><header class="notebook-page__head"><time class="notebook-page__date" datetime="${esc(p.createdAt)}">${esc(notebookDate(p.createdAt))}</time><span class="notebook-page__marker">${icon(visIcon)}${esc(visibility(p.visibility))}</span></header><div class="notebook-page__body">${p.title?`<h2 lang="${esc(p.language)}">${esc(p.title)}</h2>`:''}<div class="notebook-page__language">${language(p.language)}${p.promptId?` · ${t('Pregunta del día','오늘의 질문')}`:''}</div><p class="notebook-page__text" lang="${esc(p.language)}">${esc(original)}</p>${photo?`<figure class="notebook-page__photo"><img src="${esc(photo)}" alt="${t('Foto del diario','일기 사진')}" loading="lazy"></figure>`:''}</div>${footer(`<div class="notebook-page__actions"><button class="diarito-button diarito-button--ghost" data-action="edit" data-id="${esc(p.id)}">${icon('pencil')}${t('Editar','편집')}</button><button class="diarito-button diarito-button--ghost" data-action="${status.corrected?'review':'open'}" data-id="${esc(p.id)}">${icon(status.corrected?'check-circle':'book-open-cover')}${t('Abrir diario','일기 열기')}</button><span class="notebook-page__status">${esc(notebookStatusLabel(p))}</span></div>`)}</article>`;
 }
   function notebookTable(model) {
   if(!model.entries.length)return empty(t('No hay diarios en este mes','이 달에는 일기가 없어요'),t('Elegí otro mes o escribí una historia.','다른 달을 선택하거나 이야기를 써 보세요.'),`<a href="#write" class="diarito-button diarito-button--primary">${t('Escribir','쓰기')}</a>`);
   return `<div class="notebook-table-wrap"><table class="app-table notebook-table"><thead><tr><th scope="col">${t('Fecha','날짜')}</th><th scope="col">${t('Diario','일기')}</th><th scope="col">${t('Visibilidad','공개 범위')}</th><th scope="col">${t('Estado','상태')}</th></tr></thead><tbody>${model.entries.map(p=>{const label=p.title||(p.originalContent??p.content??'').slice(0,90);return `<tr><td><time datetime="${esc(p.createdAt)}">${esc(notebookDate(p.createdAt,true))}</time></td><td><button class="notebook-table__link" data-action="notebook-jump" data-id="${esc(p.id)}">${esc(label)}</button><span class="app-small">${language(p.language)}</span></td><td>${esc(visibility(p.visibility))}</td><td>${esc(notebookStatusLabel(p))}</td></tr>`;}).join('')}</tbody></table></div>`;
 }
+  function notebookCalendar(model) {
+  const [year,month]=model.book.month.split('-').map(Number);
+  const offset=(new Date(year,month-1,1).getDay()+6)%7,last=new Date(year,month,0).getDate();
+  const labels=root.lang==='ko'?['월','화','수','목','금','토','일']:['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'];
+  const today=new Date();
+  const content=Array.from({length:last},(_,i)=>{
+    const day=i+1,posts=model.entries.filter(p=>new Date(p.createdAt).getDate()===day);
+    const isToday=year===today.getFullYear()&&month===today.getMonth()+1&&day===today.getDate();
+    return posts.length||isToday?`<button class="notebook-day" type="button" data-action="${posts.length?'notebook-jump':'notebook-today'}" ${posts.length?`data-id="${esc(posts[0].id)}"`:''} ${isToday?'aria-current="date"':''} aria-label="${day} · ${posts.length} ${t('diarios','개의 일기')}"><strong>${day}</strong>${posts.length?`<span>${posts.length} ${countLabel(posts.length,'diario','diarios','개의 일기')}</span>`:`<span>${t('Hoy','오늘')}</span>`}</button>`:`<div class="notebook-day notebook-day--empty"><span>${day}</span></div>`;
+  }).join('');
+  return `<div class="notebook-secondary-page"><h2>${esc(notebookMonthLabel(model.book.month))}</h2><div class="notebook-calendar">${labels.map(l=>`<span class="notebook-weekday">${l}</span>`).join('')}${Array.from({length:offset},()=>'<span aria-hidden="true"></span>').join('')}${content}</div><p class="app-small">${t('Elegí una fecha con diarios para abrir su página.','일기가 있는 날짜를 선택하면 해당 페이지를 열 수 있어요.')}</p></div>`;
+}
+  function notebookProgress(model) {
+  const entries=model.entries,days=new Set(entries.map(p=>new Date(p.createdAt).toDateString())).size,reviewed=entries.filter(p=>notebookStatus(p).corrected).length,rewritten=entries.filter(p=>notebookStatus(p).rewritten).length;
+  return `<div class="notebook-secondary-page"><h2>${t('Mi progreso','나의 학습 기록')} · ${esc(notebookMonthLabel(model.book.month,true))}</h2><div class="notebook-progress-grid">${[[entries.length,t('Diarios escritos','작성한 일기')],[days,t('Días de escritura','글을 쓴 날')],[reviewed,t('Con retroalimentación','피드백 받은 일기')],[rewritten,t('Reescritos','다시 쓴 일기')]].map(([n,label])=>`<div class="notebook-progress-item"><strong>${n}</strong><span>${label}</span></div>`).join('')}</div><p class="app-small">${t('Tus avances se cuentan a partir de las entradas del mes seleccionado.','선택한 달의 일기에서 학습 기록을 계산해요.')}</p></div>`;
+}
   function renderDiary() {
-  const model=notebookModel(),{book,all,months,pages,today}=model;
-  const index=book.index;
-  const pending=all.filter(p=>notebookStatus(p).pending>0).length;
-  const rewritten=all.filter(p=>p.rewrites?.length).length;
-  const monthsMarkup=months.map(key=>`<button type="button" class="notebook-month" data-action="notebook-month" data-month="${esc(key)}" aria-pressed="${key===book.month}" aria-label="${esc(notebookMonthLabel(key))}">${esc(notebookMonthLabel(key,true))}</button>`).join('');
-  return `<section class="notebook" aria-labelledby="notebook-title"><header class="notebook-heading"><div><div class="notebook-eyebrow">${t('Tu espacio personal','나만의 공간')}</div><h1 id="notebook-title">${t('Mi Diarito','나의 Diarito')}</h1><p>${t('Un día, una historia, una página a la vez.','하루에 한 이야기, 한 페이지씩.')}</p></div><div class="notebook-heading__actions"><button type="button" class="diarito-button diarito-button--secondary" data-action="notebook-today">${icon('calendar')}${t('Hoy','오늘')}</button><a href="#write" class="diarito-button diarito-button--primary">${icon('plus')}${t('Escribir','쓰기')}</a></div></header><div class="notebook-summary"><span><strong>${all.length}</strong> ${countLabel(all.length,'diario','diarios','개의 일기')}</span><span><strong>${pending}</strong> ${t('por revisar','개 검토 대기')}</span><span><strong>${rewritten}</strong> ${t('reescritos','개 다시 씀')}</span></div><div class="notebook-controls"><div class="notebook-filters">${filterTabs([['all',t('Todos','전체')],['community',t('Comunidad','커뮤니티')],['private',t('Privados','비공개')],['ai',t('Solo IA','AI만')]])}</div><div class="notebook-view" role="group" aria-label="${t('Vista del diario','일기 보기 방식')}"><button data-action="notebook-view" data-view="book" aria-pressed="${book.view==='book'}" title="${t('Cuaderno','노트')}">${icon('book-alt')}<span>${t('Cuaderno','노트')}</span></button><button data-action="notebook-view" data-view="table" aria-pressed="${book.view==='table'}" title="${t('Tabla','목록')}">${icon('list')}<span>${t('Tabla','목록')}</span></button></div></div><div class="notebook-month-heading"><span>${esc(notebookMonthLabel(book.month))}</span><a href="#feed">${t('Tu Diarito','너의 Diarito')}${icon('angle-small-right')}</a></div><div class="notebook-shell"><div class="notebook-content">${book.view==='book'?`<div class="notebook-spread">${notebookPage(pages[index+1],'left',model)}<div class="notebook-binding" aria-hidden="true"></div>${notebookPage(pages[index],'right',model)}</div><nav class="notebook-pagination" aria-label="${t('Páginas del cuaderno','노트 페이지')}"><button class="diarito-button diarito-button--secondary" data-action="notebook-turn" data-step="1" ${index>=pages.length-1?'disabled':''}>${icon('angle-small-left')}${t('Anterior','이전')}</button><span aria-live="polite">${t('Página','페이지')} ${pages.length-index} / ${pages.length}</span><button class="diarito-button diarito-button--secondary" data-action="notebook-turn" data-step="-1" ${index===0?'disabled':''}>${t('Siguiente','다음')}${icon('angle-small-right')}</button></nav>`:notebookTable(model)}</div><nav class="notebook-months" aria-label="${t('Separadores por mes','월별 책갈피')}">${monthsMarkup}</nav></div></section>`;
+  const model=notebookModel(),{book,all,months,pages}=model,index=book.index,section=book.section||'diary';
+  const monthsMarkup=months.map(key=>{
+    const count=all.filter(p=>notebookMonth(p.createdAt)===key).length;
+    return `<button type="button" class="notebook-month" data-action="notebook-month" data-month="${esc(key)}" aria-pressed="${key===book.month}" aria-label="${esc(notebookMonthLabel(key))}"><span>${esc(notebookMonthLabel(key,true))}</span>${count?`<small>${count}</small>`:''}</button>`;
+  }).join('');
+  const tabs=[['diary','book-alt',t('Diario','일기')],['calendar','calendar',t('Calendario','달력')],['progress','chart-line-up',t('Progreso','학습 기록')]];
+  const activeView=section==='calendar'?notebookCalendar(model):section==='progress'?notebookProgress(model):book.view==='table'?notebookTable(model):`<div class="notebook-spread">${notebookPage(pages[index+1],'left',model)}<div class="notebook-binding" aria-hidden="true"></div>${notebookPage(pages[index],'right',model)}</div><nav class="notebook-pagination" aria-label="${t('Páginas del cuaderno','노트 페이지')}"><button class="diarito-button diarito-button--secondary" data-action="notebook-turn" data-step="1" ${index>=pages.length-1?'disabled':''}>${icon('angle-small-left')}${t('Anterior','이전')}</button><span aria-live="polite">${t('Página','페이지')} ${pages.length-index} / ${pages.length}</span><button class="diarito-button diarito-button--secondary" data-action="notebook-turn" data-step="-1" ${index===0?'disabled':''}>${t('Siguiente','다음')}${icon('angle-small-right')}</button></nav>`;
+  return `<section class="notebook" aria-labelledby="notebook-title"><h1 id="notebook-title" class="diarito-visually-hidden">${t('Mi Diarito','나의 Diarito')}</h1>
+    <div class="notebook-shell">
+      <aside class="notebook-archive"><div class="notebook-archive__heading">${icon('calendar')}<span>${t('Meses','월별 일기')}</span></div><nav class="notebook-months" aria-label="${t('Meses del cuaderno','월별 책갈피')}">${monthsMarkup}</nav></aside>
+      <div class="notebook-content">
+        <div class="notebook-controls"><div class="notebook-filters">${section==='diary'?filterTabs([['all',t('Todos','전체')],['community',t('Comunidad','커뮤니티')],['private',t('Privados','비공개')],['ai',t('Solo IA','AI만')]]):`<span class="notebook-active-month">${esc(notebookMonthLabel(book.month))}</span>`}</div>
+        <div class="notebook-compact-actions">${section==='diary'?`<div class="notebook-view" role="group" aria-label="${t('Vista del diario','일기 보기 방식')}"><button data-action="notebook-view" data-view="book" aria-pressed="${book.view==='book'}" title="${t('Cuaderno','노트')}">${icon('book-alt')}<span>${t('Cuaderno','노트')}</span></button><button data-action="notebook-view" data-view="table" aria-pressed="${book.view==='table'}" title="${t('Tabla','목록')}">${icon('list')}<span>${t('Tabla','목록')}</span></button></div>`:''}<button class="diarito-button diarito-button--secondary" data-action="notebook-today" title="${esc(notebookDate(Date.now()))}">${icon('calendar')}${t('Hoy','오늘')}</button><button class="diarito-button diarito-button--primary" data-action="notebook-write">${icon('edit')}${t('Escribir','쓰기')}</button></div></div>
+        <nav class="notebook-divider-tabs" aria-label="${t('Separadores del cuaderno','노트 구분 탭')}">${tabs.map(([key,symbol,label])=>`<button type="button" class="notebook-divider-tab notebook-divider-tab--${key}" data-action="notebook-section" data-section="${key}" aria-pressed="${key===section}">${icon(symbol)}<span>${label}</span></button>`).join('')}</nav>
+        ${activeView}
+      </div>
+    </div></section>`;
 }
   function notebookAction(action,button) {
+  captureDraft($('#diary-form'));
   const book=notebookState();
-  if(action==='notebook-view'){
+  if(action==='notebook-section'){
+    if(!['diary','calendar','progress'].includes(button.dataset.section))return;
+    book.section=button.dataset.section;filter='all';book.index=0;
+  }else if(action==='notebook-view'){
     if(!['book','table'].includes(button.dataset.view))return;
     book.view=button.dataset.view;
     try{localStorage.setItem(`diarito-notebook-view-${me().id}`,book.view);}catch{}
-  }else if(action==='notebook-today'){
-    filter='all';book.month=notebookMonth(Date.now());book.index=0;book.view='book';
+  }else if(action==='notebook-today'||action==='notebook-write'){
+    filter='all';book.month=notebookMonth(Date.now());book.index=0;book.view='book';book.section='diary';
+    focusNotebookNext=action==='notebook-write';
   }else if(action==='notebook-month'){
     if(!notebookModel().months.includes(button.dataset.month))return;
     book.month=button.dataset.month;book.index=0;
@@ -249,10 +308,10 @@
     const model=notebookModel();
     book.index=Math.max(0,Math.min(book.index+step,model.pages.length-1));
   }else if(action==='notebook-jump'){
-    book.focusId=button.dataset.id;book.view='book';
+    book.focusId=button.dataset.id;book.view='book';book.section='diary';
   }
   render();
-  const focusSelector=action==='notebook-view'?`[data-action="notebook-view"][aria-pressed="true"]`:action==='notebook-month'?`[data-action="notebook-month"][aria-pressed="true"]`:action==='notebook-turn'?`[data-action="notebook-turn"][data-step="${Number(button.dataset.step)}"]:not(:disabled)`:'';
+  const focusSelector=action==='notebook-section'?`[data-action="notebook-section"][aria-pressed="true"]`:action==='notebook-view'?`[data-action="notebook-view"][aria-pressed="true"]`:action==='notebook-month'?`[data-action="notebook-month"][aria-pressed="true"]`:action==='notebook-turn'?`[data-action="notebook-turn"][data-step="${Number(button.dataset.step)}"]:not(:disabled)`:'';
   if(focusSelector)($(focusSelector)||$('#notebook-title'))?.focus?.({preventScroll:true});
 }
   function draftKey(id, challenge) { return `diarito-draft-${me().id}-${id|| (challenge?'challenge':'diary')}`; }
@@ -266,6 +325,7 @@
     if(!form||form.dataset.saved==='true'||!form.dataset.draftKey)return;
     const data=Object.fromEntries(new FormData(form));
     const draft={title:data.title,content:data.content,language:data.language,visibility:data.visibility,communityConfirmed:!!data.communityConfirmed,photo:editorPhoto};
+    if(form.dataset.notebookInline==='true')draft.dailyPrompt=!!data.dailyPrompt;
     drafts.set(form.dataset.draftKey,draft);
     const status=$('.app-draft-status',form);
     try {localStorage.setItem(form.dataset.draftKey,JSON.stringify(draft));if(status)status.textContent=t('Borrador guardado en este navegador','이 브라우저에 초안을 저장했어요');}
@@ -311,8 +371,11 @@
   function bindEditor() {
     const form=$('#diary-form');if(!form)return;
     updatePrivacy();
+    const inline=form.dataset.notebookInline==='true';
+    const resize=()=>{if(!inline)return;const area=form.elements.content;if(!area?.style)return;area.style.height='auto';area.style.height=area.scrollHeight+'px';};
+    if(inline){resize();form.elements.dailyPrompt.onchange=()=>{const prompt=$('[data-notebook-question]',form);if(prompt)prompt.hidden=!form.elements.dailyPrompt.checked;captureDraft(form);};}
     const count=()=>{$('#word-count').textContent=`${form.elements.content.value.trim().length} / 12,000 ${t('caracteres','자')}`;};count();
-    form.addEventListener('input',()=>{captureDraft(form);count();});
+    form.addEventListener('input',()=>{captureDraft(form);count();resize();});
     form.elements.visibility.onchange=()=>{updatePrivacy();captureDraft(form);};
     form.elements.language.onchange=()=>{form.elements.content.lang=form.elements.language.value;captureDraft(form);};
     $('#diary-photo').onchange=async e=>{
@@ -327,7 +390,7 @@
       const values=Object.fromEntries(new FormData(form));
       const payload={title:values.title.trim(),content:form.elements.content.readOnly?values.content:values.content.trim(),language:values.language,visibility:values.visibility,photo:editorPhoto,communityConfirmed:!!values.communityConfirmed};
       try {
-        let post;if(form.dataset.postId){post=S.updatePost(form.dataset.postId,payload);}else{if(form.dataset.challenge==='true')payload.promptId='daily-1';post=S.createPost(payload);}
+        let post;if(form.dataset.postId){post=S.updatePost(form.dataset.postId,payload);}else{if(form.dataset.challenge==='true'||(inline&&values.dailyPrompt))payload.promptId='daily-1';post=S.createPost(payload);}
         // A hashchange/beforeunload can still see this form after a successful save.
         // Mark it first so navigation cannot resurrect the consumed draft.
         form.dataset.saved='true';drafts.delete(form.dataset.draftKey);
@@ -438,17 +501,22 @@
     try{route=decodeURIComponent(location.hash.slice(1)||'diary');}catch{route='feed';}
     if(!/^(feed|diary|write|challenge|edit|profile|collections|connections|leaderboard|notifications|settings|admin|guidelines|entry)(\/[^/]{1,120})?$/.test(route))route='feed';
     if(!user.firstChallengeComplete&&!['challenge','settings','guidelines'].includes(route)){location.hash='challenge';return;}
+    if(route==='write'){const book=notebookState();book.section='diary';book.view='book';book.month=notebookMonth(Date.now());book.index=0;filter='all';focusNotebookNext=true;location.hash='diary';return;}
     renderShell();const [page,id]=route.split('/');const main=$('#app-main');
     main.setAttribute('data-app-view',page);
     const views={feed:renderFeed,diary:renderDiary,write:()=>renderEditor(null,false),challenge:()=>renderEditor(null,true),edit:()=>renderEditor(id,false),profile:()=>renderProfile(id),collections:()=>renderCollections(id),connections:renderConnections,leaderboard:renderLeaderboard,notifications:renderNotifications,settings:renderSettings,admin:renderAdmin,guidelines:renderGuidelines,entry:renderFeed};
     main.innerHTML=(Object.hasOwn(views,page)?views[page]:renderFeed)();
     document.title=`${{feed:t('Comunidad','커뮤니티'),diary:t('Mi Diarito','나의 Diarito'),write:t('Escribir','쓰기'),challenge:t('Pregunta del día','오늘의 질문'),profile:t('Perfil','프로필'),collections:t('Colecciones','컬렉션'),leaderboard:'Leaderboard',notifications:t('Notificaciones','알림'),settings:t('Configuración','설정'),admin:t('Moderación','관리')}[page]||'Mi Diarito'} · Diarito`;
     bindEditor();bindSettings();
+    const pageEditor=$('#diary-form');
+    const autoFocus=page==='diary'&&pageEditor?.dataset.notebookInline==='true'&&(focusNotebookNext||(lastRenderedPage!=='diary'&&window.matchMedia?.('(min-width: 901px)')?.matches));
+    lastRenderedPage=page;focusNotebookNext=false;
+    if(autoFocus){const field=pageEditor.elements.content;field.focus({preventScroll:true});field.setSelectionRange?.(field.value.length,field.value.length);}
     if(page==='entry'&&id)window.DEntry?.open(id);
   }
   async function handleAction(button) {
     const action=button.dataset.action,id=button.dataset.id;
-    if(['notebook-view','notebook-today','notebook-month','notebook-turn','notebook-jump'].includes(action)){notebookAction(action,button);return;}
+    if(['notebook-view','notebook-today','notebook-write','notebook-section','notebook-month','notebook-turn','notebook-jump'].includes(action)){notebookAction(action,button);return;}
     switch(action) {
       case 'language': captureDraft($('#diary-form')); root.lang=root.lang==='ko'?'es':'ko';localStorage.setItem('diarito-language',root.lang);render();document.dispatchEvent(new CustomEvent('diarito:languagechange',{detail:{language:root.lang}}));break;
       case 'theme':root.dataset.theme=root.dataset.theme==='dark'?'light':'dark';localStorage.setItem('diarito-theme',root.dataset.theme);renderShell();break;
@@ -498,7 +566,7 @@
       const f=e.target.closest('[data-filter]');if(f){filter=f.dataset.filter;if(route.split('/')[0]==='diary')notebookState().index=0;render();}
       const p=e.target.closest('[data-profile-tab]');if(p){profileTab=p.dataset.profileTab;render();}
     });
-    window.addEventListener('hashchange',()=>{captureDraft($('#diary-form'));filter='all';render();window.scrollTo({top:0});$('#app-main')?.focus({preventScroll:true});});
+    window.addEventListener('hashchange',()=>{captureDraft($('#diary-form'));filter='all';render();window.scrollTo({top:0});if(document.activeElement!==$('#diary-form')?.elements?.content)$('#app-main')?.focus({preventScroll:true});});
     window.addEventListener('storage',e=>{if(e.key==='diarito-demo-v1'||e.key==='diarito-demo-session'){captureDraft($('#diary-form'));window.DEntry?.close();render();}});
     window.addEventListener('beforeunload',()=>captureDraft($('#diary-form')));
     render();
