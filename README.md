@@ -1,6 +1,25 @@
-# Diarito UI Library 2.19.0
+# Diarito UI Library 2.21.0
 
 Diarito's reusable HTML, CSS and native JavaScript design system.
+
+## 2.21.0 · The Digital Notebook
+
+The private app now opens Mi Diarito after login (after onboarding and the first challenge for a new account). Existing diary records are presented as an open two-page notebook on wide screens and a single page on smaller screens. Today, earlier entries, month bookmarks, privacy filters and a table view all use the same stored records. Writing, editing and reviewing still open the existing working flows. The Community feed remains available as Tu Diarito. No changes to the public homepage, data schema, correction engine or authentication logic beyond the post-login destination.
+
+## MVP V1 demo · 2.20.0
+
+Diarito now includes a browser-local account and diary experience: onboarding, daily question, chronological feed, human corrections by selected fragments, accepted clean versions and rewrites. Public discovery and the component library are preserved.
+
+Start with `login.html` on HTTPS or localhost. Read [the complete demo guide](docs/MVP-V1-DEMO.md) for accounts, a presentation walkthrough, scope decisions and production prerequisites. `python3 scripts/serve-demo.py` serves the downloaded project locally. No package installation is needed to use the demo.
+
+The AI panel is an explicitly labeled, limited local simulation. Browser-local accounts and moderation are demonstration features, not server security or a production-ready public beta. All initial identities and stories are fictional.
+
+Validation: `node scripts/check.mjs`, `node --test tests/*.test.cjs`, `node scripts/build.mjs`.
+
+### Earlier UI Library releases
+
+The historical notes below describe earlier versions and are retained as a changelog. Disabled authentication described in 2.19.0 has been replaced by the local demo in 2.20.0.
+
 
 Version 2.19.0 presents human feedback in an animated landscape tablet walkthrough and moves the learning grid treatment behind the entire sticky cycle.
 
