@@ -1,6 +1,6 @@
 {
   "name": "diarito-ui",
-  "version": "2.20.0",
+  "version": "2.21.0",
   "private": true,
   "description": "Diarito MVP V1 browser-local demo and shared UI library",
   "scripts": {

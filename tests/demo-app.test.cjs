@@ -32,7 +32,7 @@ function environment() {
     addEventListener(){},setTimeout:()=>1,clearTimeout(){},scrollTo(){},DEntry:{open(){},close(){},init(){}}};
   context.window=context;vm.createContext(context);
   vm.runInContext(read('demo-seed.js'),context);vm.runInContext(read('demo-store.js'),context);
-  const exposed='captureDraft,readDraft,bindEditor,renderEditor,renderSettings,bindSettings,renderAdmin,renderProfile,renderConnections,resizePhoto,visibleNotifications,memberAvailable,handleAction';
+  const exposed='captureDraft,readDraft,bindEditor,renderEditor,renderSettings,bindSettings,renderAdmin,renderProfile,renderConnections,resizePhoto,visibleNotifications,memberAvailable,handleAction,notebookModel,renderDiary,notebookState';
   vm.runInContext(read('demo-app.js').replace('  window.DApp={',`  window.__appTest={${exposed}};\n  window.DApp={`),context);
   context.DStore.init();
   function editor(data={}) {
@@ -116,4 +116,24 @@ test('single-item counts and navigation accessibility labels follow the interfac
   assert.ok(!sidebar.includes('1 diarios'));assert.match(nodes.get('#app-main').innerHTML,/1 respuesta<\/button>/);
   const c=D.createCollection('Palabras');D.addWord(c.id,{term:'parque',language:'es'});location.hash='#collections';A.render();assert.match(nodes.get('#app-main').innerHTML,/1 expresión<\/span>/);
   root.lang='ko';A.render();assert.equal(nodes.get('.demo-skip').textContent,'본문으로 건너뛰기');assert.equal(nodes.get('#app-mobile-nav').attributes['aria-label'],'앱 메뉴');
+});
+
+test('notebook displays only the signed-in member’s diaries, including private entries, and keeps original text',async()=>{
+  const {D,T}=environment();await D.login('sowon',password);
+  const own=D.createPost({content:'Mi cuaderno privado <script>alert(1)</script>.',language:'es',visibility:'private'});
+  const model=T.notebookModel();
+  assert.ok(model.all.every(p=>p.authorId===D.currentUser().id));assert.ok(model.all.some(p=>p.id===own.id));
+  assert.equal(model.pages[0].kind,'new');
+  const html=T.renderDiary();assert.ok(html.includes('notebook-spread'));assert.ok(html.includes('notebook-page--right'));
+  assert.ok(html.includes('Mi cuaderno privado &lt;script&gt;alert(1)&lt;/script&gt;.'));assert.ok(!html.includes('<script>alert(1)</script>'));
+});
+test('notebook month and view navigation use the same stored diary records; account preferences are isolated',async()=>{
+  const {D,T,context,root}=environment();await D.login('sowon',password);
+  const book=T.notebookState();let m=T.notebookModel();
+  assert.ok(m.months.length);assert.equal(m.book.index,0);
+  book.index=999;assert.equal(T.notebookModel().book.index,m.pages.length-1);
+  book.view='table';assert.ok(T.renderDiary().includes('notebook-table'));
+  root.lang='ko';assert.ok(T.renderDiary().includes('나의 Diarito'));
+  await D.login('mateo',password);assert.equal(T.notebookState().owner,D.currentUser().id);assert.equal(T.notebookState().view,'book');
+  assert.ok(T.notebookModel().all.every(p=>p.authorId===D.currentUser().id));
 });

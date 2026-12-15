@@ -1,3 +1,10 @@
+# 2.21.0 — The Digital Notebook
+
+- Mi Diarito is the default app destination for onboarded accounts, including after saving a diary.
+- Adds a responsive notebook with two adjacent pages on desktop, one page on smaller screens, today page, real month bookmarks, previous/next navigation and a compact table view.
+- Keeps original text, optional photos, privacy, existing review status and existing actions. No storage migration, new correction marks or public-site redesign.
+- Table preference is browser-local per account; the existing feed remains accessible.
+
 # 2.20.0 — MVP V1 browser-local demo
 
 - Enables registration, login/logout, unique local accounts and resumable ES/KO onboarding with optional photo.

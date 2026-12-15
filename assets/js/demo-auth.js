@@ -64,7 +64,7 @@
     return message ? t(...message) : t('No pudimos completar la acción. Revisá los datos e intentá de nuevo.', '작업을 완료하지 못했어요. 입력 내용을 확인하고 다시 시도해 주세요.');
   }
   function destination(account) {
-    return !account.onboardingComplete ? 'onboarding.html' : !account.firstChallengeComplete ? 'app.html#challenge' : 'app.html#feed';
+    return !account.onboardingComplete ? 'onboarding.html' : !account.firstChallengeComplete ? 'app.html#challenge' : 'app.html#diary';
   }
   function updateMeta() {
     const title = page === 'login' ? t('Iniciar sesión', '로그인') : page === 'signup' ? t('Crear cuenta', '회원가입') : t('Tu perfil', '내 프로필');

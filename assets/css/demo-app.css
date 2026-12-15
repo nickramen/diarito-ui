@@ -168,3 +168,111 @@
   .app-header .diarito-button--icon { width: 2.4rem; min-height: 2.4rem; }
 }
 @media (prefers-reduced-motion: reduce) { .demo-app * { scroll-behavior: auto !important; transition: none !important; } }
+
+/* 2.21.0 — The notebook. App-only; no changes to landing or correction styles. */
+#app-main[data-app-view="diary"] { min-width: 0; }
+.app-layout:has(> #app-main[data-app-view="diary"]) > .app-aside { display: none; }
+@media (min-width: 721px) {
+  .app-layout:has(> #app-main[data-app-view="diary"]) { grid-template-columns: minmax(10rem,12rem) minmax(0,1fr); max-width: 86rem; gap: clamp(1rem,2.5vw,2rem); }
+}
+.notebook { min-width: 0; --notebook-line: var(--diarito-color-border); --notebook-paper: var(--diarito-color-surface); }
+.notebook-heading { display: flex; align-items: end; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
+.notebook-eyebrow { color: var(--diarito-color-text-muted); font-size: .7rem; letter-spacing: .075em; text-transform: uppercase; font-weight: 600; }
+.notebook-heading h1 { font-family: var(--diarito-font-display); font-size: clamp(2.35rem,4vw,3.8rem); font-weight: 400; margin: .28rem 0; line-height: 1.08; letter-spacing: -.025em; }
+html[lang="ko"] .notebook-heading h1 { font-family: var(--diarito-font-ui); font-weight: 600; font-size: clamp(1.85rem,3vw,2.7rem); }
+.notebook-heading p { color: var(--diarito-color-text-secondary); font-size: .9rem; line-height: 1.55; margin: 0; }
+.notebook-heading__actions { display: flex; flex-wrap: wrap; gap: .5rem; flex: 0 0 auto; }
+.notebook-heading__actions .diarito-button { white-space: nowrap; }
+.notebook-summary { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.2rem; color: var(--diarito-color-text-muted); font-size: .78rem; margin: .9rem 0 1.5rem; }
+.notebook-summary strong { color: var(--diarito-color-text-strong); font-size: .93rem; font-variant-numeric: tabular-nums; font-weight: 600; }
+.notebook-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem; margin-bottom: 1.1rem; }
+.notebook-filters { flex: 1 1 22rem; min-width: 0; }
+.notebook-filters .app-tabs { margin: 0; }
+.notebook-view { display: inline-flex; align-items: center; flex: 0 0 auto; gap: .2rem; border: var(--diarito-border); border-radius: var(--diarito-radius-sm); padding: .2rem; }
+.notebook-view button { display: inline-flex; align-items: center; gap: .38rem; border: 0; background: transparent; border-radius: var(--diarito-radius-xs); color: var(--diarito-color-text-muted); padding: .45rem .65rem; font-size: .78rem; line-height: 1.3; }
+.notebook-view button[aria-pressed="true"] { background: var(--diarito-color-control); color: var(--diarito-color-text-strong); font-weight: 600; }
+.notebook-month-heading { display: flex; justify-content: space-between; align-items: center; gap: 1rem; color: var(--diarito-color-text-muted); font-size: .78rem; text-transform: capitalize; margin: 0 0 .65rem; }
+.notebook-month-heading a { display: inline-flex; align-items: center; gap: .25rem; text-transform: none; color: var(--diarito-color-text-secondary); text-decoration: none; }
+.notebook-shell { display: grid; grid-template-columns: minmax(0,1fr) 5.7rem; gap: .55rem; align-items: start; }
+.notebook-content { min-width: 0; }
+.notebook-spread { position: relative; display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); background: var(--notebook-paper); border: var(--diarito-border-strong); border-radius: 8px; min-height: 37rem; box-shadow: 0 3px 0 -1px var(--diarito-color-bg),0 4px 0 -1px var(--diarito-color-border),0 7px 0 -2px var(--diarito-color-bg),0 8px 0 -2px var(--diarito-color-border); }
+.notebook-binding { position: absolute; z-index: 1; top: .55rem; bottom: .55rem; left: 50%; transform: translateX(-50%); width: 1.1rem; pointer-events: none; background: radial-gradient(ellipse .42rem .14rem at center,var(--diarito-color-text-muted) 88%,transparent 100%) center top / 100% 1.65rem repeat-y; opacity: .7; }
+.notebook-page { display: flex; flex-direction: column; min-width: 0; min-height: 37rem; padding: clamp(1.1rem,2.4vw,2rem); background: var(--notebook-paper); color: var(--diarito-color-text-strong); border-radius: 7px; }
+.notebook-page--left { border-right: var(--diarito-border-strong); padding-right: clamp(1.5rem,2.8vw,2.4rem); }
+.notebook-page--right { padding-left: clamp(1.5rem,2.8vw,2.4rem); }
+.notebook-page__head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: start; gap: .35rem .5rem; padding-bottom: .7rem; margin-bottom: 1.15rem; border-bottom: var(--diarito-border); }
+.notebook-page__date { text-transform: capitalize; color: var(--diarito-color-text-muted); font-size: .72rem; font-weight: 500; line-height: 1.5; overflow-wrap: anywhere; }
+.notebook-page__marker { display: inline-flex; align-items: center; gap: .3rem; color: var(--diarito-color-text-muted); font-size: .68rem; line-height: 1.5; }
+.notebook-page__marker i { font-size: .85rem; }
+.notebook-page__body { flex: 1; min-width: 0; }
+.notebook-page h2 { font-family: var(--diarito-font-display); font-size: clamp(1.7rem,2.8vw,2.55rem); font-weight: 400; line-height: 1.12; margin: 0 0 .75rem; overflow-wrap: anywhere; }
+html[lang="ko"] .notebook-page h2,.notebook-page h2:lang(ko) { font-family: var(--diarito-font-ui); font-size: 1.55rem; line-height: 1.4; font-weight: 600; }
+.notebook-page__intro { color: var(--diarito-color-text-secondary); font-size: .9rem; line-height: 1.6; margin: 0 0 .9rem; }
+.notebook-page__language { font-size: .7rem; color: var(--diarito-color-text-muted); margin-bottom: .65rem; }
+.notebook-page__text { margin: 0; color: var(--diarito-color-text-strong); font-size: .95rem; line-height: 1.9; white-space: pre-wrap; overflow-wrap: anywhere; }
+.notebook-page__photo { margin: 1.2rem 0 .7rem; border: var(--diarito-border); border-radius: var(--diarito-radius-xs); padding: .3rem; }
+.notebook-page__photo img { display: block; width: 100%; max-height: 18rem; object-fit: contain; border-radius: 2px; }
+.notebook-writing-space { display: flex; align-items: flex-start; gap: .1rem; min-height: 13rem; padding-top: .15rem; margin: .7rem 0 1.2rem; color: var(--diarito-color-text-muted); background-image: repeating-linear-gradient(to bottom,transparent 0,transparent calc(2rem - 1px),var(--notebook-line) calc(2rem - 1px),var(--notebook-line) 2rem); font-size: 1rem; line-height: 2rem; text-decoration: none; }
+.notebook-writing-space__cursor { display: inline-block; width: 1px; height: 1.25rem; margin-top: .35rem; background: var(--diarito-color-text-strong); flex: 0 0 auto; }
+.notebook-question { display: flex; gap: .55rem; padding: .85rem; border: var(--diarito-border); border-radius: var(--diarito-radius-sm); background: var(--diarito-color-surface-soft); align-items: flex-start; }
+.notebook-question > i { margin-top: .2rem; color: var(--diarito-color-text-secondary); }
+.notebook-question strong { font-size: .8rem; font-weight: 600; }
+.notebook-question p { font-size: .84rem; line-height: 1.6; color: var(--diarito-color-text-secondary); margin: .35rem 0 .4rem; }
+.notebook-question a { font-size: .78rem; color: var(--diarito-color-text-strong); text-underline-offset: .18em; }
+.notebook-page__footer { display: flex; align-items: center; justify-content: space-between; gap: .5rem; flex-wrap: wrap; border-top: var(--diarito-border); margin-top: 1.3rem; padding-top: .75rem; color: var(--diarito-color-text-muted); font-size: .72rem; }
+.notebook-page__actions { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem; }
+.notebook-page__actions .diarito-button { font-size: .74rem; padding: .35rem .4rem; min-height: 2rem; gap: .25rem; }
+.notebook-page__status { font-size: .67rem; padding: .25rem .4rem; color: var(--diarito-color-text-secondary); background: var(--diarito-color-control); border-radius: var(--diarito-radius-xs); }
+.notebook-page__cover { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 1.5rem .25rem; gap: .6rem; }
+.notebook-cover-mark { display: grid; place-items: center; border: var(--diarito-border-strong); width: 3rem; height: 3rem; border-radius: 6px; color: var(--diarito-color-text-muted); margin-bottom: .8rem; }
+.notebook-page__cover h2 { margin: 0; }
+.notebook-page__cover p,.notebook-page__cover > span:last-child { color: var(--diarito-color-text-muted); font-size: .83rem; line-height: 1.6; margin: 0; }
+.notebook-months { display: flex; flex-direction: column; align-items: stretch; gap: .4rem; padding: .65rem 0; max-height: 34rem; overflow: auto; scrollbar-width: thin; }
+.notebook-month { border: var(--diarito-border); background: var(--diarito-color-surface-soft); color: var(--diarito-color-text-secondary); padding: .65rem .5rem; border-radius: 0 var(--diarito-radius-sm) var(--diarito-radius-sm) 0; font-size: .72rem; line-height: 1.4; text-align: left; overflow-wrap: anywhere; text-transform: capitalize; }
+.notebook-month[aria-pressed="true"] { background: var(--diarito-color-action-bg); color: var(--diarito-color-action-fg); border-color: var(--diarito-color-action-bg); font-weight: 600; }
+.notebook-pagination { margin: 1.2rem 0 0; display: flex; align-items: center; justify-content: space-between; gap: .6rem; color: var(--diarito-color-text-muted); font-size: .78rem; }
+.notebook-pagination .diarito-button { font-size: .78rem; gap: .3rem; }
+.notebook-pagination button:disabled { opacity: .4; cursor: default; }
+.notebook-table-wrap { overflow: auto; border: var(--diarito-border); border-radius: var(--diarito-radius-sm); }
+.notebook-table { table-layout: fixed; min-width: 0; }
+.notebook-table th,.notebook-table td { padding: .85rem .7rem; text-align: left; overflow-wrap: anywhere; vertical-align: top; }
+.notebook-table th:nth-child(1) { width: 18%; }
+.notebook-table th:nth-child(3),.notebook-table th:nth-child(4) { width: 20%; }
+.notebook-table td:last-child,.notebook-table th:last-child { text-align: left; }
+.notebook-table tbody tr:last-child td { border-bottom: 0; }
+.notebook-table__link { background: transparent; color: var(--diarito-color-text-strong); text-align: left; border: 0; font: inherit; font-weight: 600; padding: 0; white-space: normal; overflow-wrap: anywhere; }
+.notebook-table__link:hover { text-decoration: underline; }
+.notebook-table .app-small { display: block; margin-top: .15rem; }
+@media (max-width: 1080px) {
+  .notebook-shell { grid-template-columns: minmax(0,1fr); }
+  .notebook-months { order: -1; flex-direction: row; max-height: none; padding: .1rem 0 .35rem; }
+  .notebook-month { flex: 0 0 auto; white-space: nowrap; border-radius: var(--diarito-radius-xs); }
+}
+@media (max-width: 900px) {
+  .notebook-spread { grid-template-columns: minmax(0,1fr); min-height: 0; }
+  .notebook-page--left,.notebook-binding { display: none; }
+  .notebook-page--right { padding: 1.4rem; min-height: 31rem; }
+  .notebook-heading__actions .diarito-button { font-size: .8rem; }
+}
+@media (max-width: 720px) {
+  .notebook-heading { align-items: flex-start; gap: .65rem; }
+  .notebook-heading h1 { font-size: 2.55rem; }
+  .notebook-heading p { font-size: .78rem; }
+  .notebook-heading__actions { justify-content: flex-end; flex: 0 1 auto; }
+  .notebook-heading__actions .diarito-button { padding-inline: .6rem; min-height: 2.3rem; }
+  .notebook-summary { margin: .6rem 0 1rem; font-size: .73rem; gap: .4rem .8rem; }
+  .notebook-controls { gap: .55rem; }
+  .notebook-filters { flex-basis: 100%; }
+  .notebook-filters .app-tabs { gap: .15rem; }
+  .notebook-filters .app-tabs button { padding-inline: .5rem; }
+  .notebook-view { margin-left: auto; }
+  .notebook-page--right { padding: 1.15rem; min-height: 29rem; }
+  .notebook-page__text { font-size: .94rem; }
+  .notebook-page__photo img { max-height: 15rem; }
+  .notebook-pagination { gap: .3rem; font-size: .72rem; }
+  .notebook-pagination .diarito-button { padding-inline: .45rem; min-height: 2.4rem; }
+  .notebook-table th,.notebook-table td { padding: .7rem .35rem; font-size: .72rem; }
+  .notebook-table th:nth-child(1) { width: 19%; }
+  .notebook-table th:nth-child(3) { width: 23%; }
+  .notebook-table th:nth-child(4) { width: 21%; }
+}

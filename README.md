@@ -1,6 +1,10 @@
-# Diarito UI Library 2.20.0
+# Diarito UI Library 2.21.0
 
 Diarito's reusable HTML, CSS and native JavaScript design system.
+
+## 2.21.0 · The Digital Notebook
+
+The private app now opens Mi Diarito after login (after onboarding and the first challenge for a new account). Existing diary records are presented as an open two-page notebook on wide screens and a single page on smaller screens. Today, earlier entries, month bookmarks, privacy filters and a table view all use the same stored records. Writing, editing and reviewing still open the existing working flows. The Community feed remains available as Tu Diarito. No changes to the public homepage, data schema, correction engine or authentication logic beyond the post-login destination.
 
 ## MVP V1 demo · 2.20.0
 
